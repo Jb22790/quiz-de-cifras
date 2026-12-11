@@ -9,6 +9,7 @@ import {
   setChord, shiftChord, removeChord, addChord, distinctChords, createHistory,
   lineToText, parseLineText, replaceLine,
 } from '../core/edit.js';
+import { simplifySong } from '../core/simplify.js';
 
 const PALETTE = ['#5ec8ff', '#2ed47a', '#ff7ad9', '#ffb627', '#b18cff', '#ff8a5c'];
 
@@ -184,6 +185,7 @@ export function render(root, ctx, id) {
       buttons = [
         btn('☑️', 'Selecionar', () => { selecting = true; draw(); }),
         btn('＋', 'Estrofe', addStanzaMenu, !song.stanzas.length),
+        btn('🪕', 'Simplificar', simplify, !song.stanzas.length),
         btn('↶', 'Desfazer', undo, !history.canUndo()),
       ];
     }
@@ -191,6 +193,18 @@ export function render(root, ctx, id) {
   }
 
   // ---------- menus ----------
+  // Simplifica os acordes pro cavaco (tira baixo, 9, 11, 13...). Dá pra desfazer com ↶.
+  async function simplify() {
+    const { song: next, changes } = simplifySong(song);
+    if (!changes.length) { ctx.toast('Os acordes já estão simplificados'); return; }
+    const ok = await ctx.confirmDialog({
+      title: 'Simplificar pro cavaco?',
+      text: changes.map(([a, b]) => `${a} → ${b}`).join('   ·   ') + '. Dá pra desfazer com ↶.',
+      ok: 'Simplificar', danger: false,
+    });
+    if (ok) apply(next);
+  }
+
   function editText() {
     const addr = selectedAddrs()[0];
     if (!addr) return;

@@ -1,0 +1,55 @@
+// Simplifica acordes pro cavaco, do jeito que a roda faz de cabeça:
+// tira baixo invertido, tensões (9, 11, 13) e alterações do dominante;
+// mantém maior/menor, a sétima, a sexta, o diminuto e o meio-diminuto.
+
+const CHORD_RE = /^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/;
+
+export function simplifyChord(name) {
+  const m = name.match(CHORD_RE);
+  if (!m) return name;
+  const [, root, rawQ] = m;
+  let q = rawQ;
+
+  // meio-diminuto: m7(b5), m7b5, ø
+  if (/ø/.test(q) || /^(m|min|-)7?\(?b5\)?/.test(q)) return root + 'm7(b5)';
+  // diminuto: mantém o símbolo que veio (° ou º); "dim" vira °
+  const dim = q.match(/^(°|º|dim)/);
+  if (dim) return root + (dim[1] === 'dim' ? '°' : dim[1]);
+
+  let minor = false;
+  const mm = q.match(/^(min|m(?!aj)|-)/);
+  if (mm) { minor = true; q = q.slice(mm[0].length); }
+
+  let aug = false;
+  const am = q.match(/^(\+|aug)(?!\d)/);
+  if (am) { aug = true; q = q.slice(am[0].length); }
+  else if (/^\+7/.test(q)) { aug = true; q = q.slice(1); }
+
+  q = q.replace(/\([^)]*\)/g, '')       // (9), (b13), (#5), (4)...
+    .replace(/add\d+/g, '')
+    .replace(/sus\d*/g, '')
+    .replace(/\/\d+/g, '');            // C7/9, C6/9
+
+  let seventh = '';
+  const maj = q.match(/7M|7\+|maj7|M7|maj9|M9|Δ/);
+  if (maj) seventh = maj[0] === '7+' ? '7+' : '7M';
+  else if (/7|13/.test(q)) seventh = '7';
+
+  const sixth = !seventh && /6/.test(q);
+  return root + (minor ? 'm' : '') + (aug && !seventh ? '+' : '') + (sixth ? '6' : '') + seventh;
+}
+
+// Devolve uma cópia da música com os acordes simplificados e a lista [antes, depois] sem repetição.
+export function simplifySong(song) {
+  const out = structuredClone(song);
+  const changes = new Map();
+  for (const st of out.stanzas) {
+    for (const line of st.lines) {
+      for (const c of line.chords) {
+        const s = simplifyChord(c.name);
+        if (s !== c.name) { changes.set(c.name, s); c.name = s; }
+      }
+    }
+  }
+  return { song: out, changes: [...changes] };
+}
