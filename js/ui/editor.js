@@ -9,7 +9,8 @@ import {
   setChord, shiftChord, removeChord, addChord, distinctChords, createHistory,
   lineToText, parseLineText, replaceLine,
 } from '../core/edit.js';
-import { simplifySong, unsimplifySong, isSimplified } from '../core/simplify.js';
+import { simplifySong, unsimplifySong, isSimplified, attachOriginals } from '../core/simplify.js';
+import { parseCifra } from '../core/parser.js';
 
 const PALETTE = ['#5ec8ff', '#2ed47a', '#ff7ad9', '#ffb627', '#b18cff', '#ff8a5c'];
 
@@ -198,13 +199,38 @@ export function render(root, ctx, id) {
   // Simplifica os acordes pro cavaco (tira baixo, 9, 11, 13...). Dá pra desfazer com ↶.
   async function simplify() {
     const { song: next, changes } = simplifySong(song);
-    if (!changes.length) { ctx.toast('Os acordes já estão simplificados'); return; }
+    if (!changes.length) { pasteFull(); return; }
     const ok = await ctx.confirmDialog({
       title: 'Simplificar pro cavaco?',
       text: changes.map(([a, b]) => `${a} → ${b}`).join('   ·   ') + '. Dá pra voltar depois com Des-simplificar.',
       ok: 'Simplificar', danger: false,
     });
     if (ok) apply(next);
+  }
+
+  // Música já simples: cola a cifra completa e guarda os acordes cheios sem mexer na divisão.
+  function pasteFull() {
+    const area = h('textarea', { class: 'field', wrap: 'off', spellcheck: false, autocapitalize: 'off', autocomplete: 'off', rows: 8, placeholder: 'Cole aqui a cifra completa…' });
+    const close = sheet(() => [
+      h('h3', null, 'Os acordes já estão simples'),
+      h('p', null, 'Quer guardar a versão completa? Cole a cifra completa aqui. As estrofes, o refrão e as repetições ficam como estão; o app só guarda os acordes cheios pra você usar o Des-simplificar.'),
+      area,
+      h('div', { class: 'stack' },
+        h('button', {
+          class: 'btn',
+          onclick: () => {
+            const full = parseCifra(area.value);
+            if (!full.length) { ctx.toast('Não encontrei acordes nesse texto'); return; }
+            const { song: next, matched, missed } = attachOriginals(song, full);
+            if (!matched) { ctx.toast('Nenhuma frase bateu com essa cifra'); return; }
+            close();
+            if (!isSimplified(next)) { ctx.toast('A cifra completa é igual à que já está aqui'); return; }
+            apply(next);
+            ctx.toast(missed ? `Guardei ${matched} frases · ${missed} não bateram` : `Guardei as ${matched} frases`);
+          },
+        }, 'Guardar acordes completos'),
+        h('button', { class: 'btn sec', onclick: () => close() }, 'Agora não')),
+    ]);
   }
 
   function unsimplify() {

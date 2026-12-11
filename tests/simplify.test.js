@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { simplifyChord, simplifySong, unsimplifySong, isSimplified } from '../js/core/simplify.js';
+import { simplifyChord, simplifySong, unsimplifySong, isSimplified, attachOriginals } from '../js/core/simplify.js';
+import { parseCifra } from '../js/core/parser.js';
 import { setChord } from '../js/core/edit.js';
 
 const cases = [
@@ -61,4 +62,49 @@ test('acorde editado à mão depois de simplificar não volta', () => {
   const edited = setChord(simp, { s: 0, l: 0 }, 0, 'Bb7M');
   const back = unsimplifySong(edited);
   assert.deepEqual(back.stanzas[0].lines[0].chords.map(c => c.name), ['Bb7M', 'Gm6', 'A7(b13)/G']);
+});
+
+test('colar a cifra completa guarda os originais sem mexer na estrutura', () => {
+  const L = (id, lyric, names) => ({ id, lyric, chords: names.map((name, i) => ({ name, col: i * 6 })) });
+  const song = { id: 's', title: 'Amor Calmo', stanzas: [
+    { id: 'a', name: 'Refrão', counts: true, lines: [L('1', 'Um amor calmo', ['Gm7', 'Gm6']), L('2', 'É disso que a gente precisa', ['A7', 'Dm7'])] },
+    { id: 'b', name: 'Verso', counts: true, lines: [L('3', 'Sem  choro', ['Gm6']), L('4', 'Letra que não está na cifra', ['C7'])] },
+    { id: 'c', name: 'Refrão', counts: true, lines: [L('5', 'Um amor calmo', ['Gm7', 'Gm6'])] },
+  ] };
+  const full = parseCifra([
+    '          Gm7(9)   Gm6',
+    'Um amor calmo',
+    'A7(b13)               Dm7(9)/C',
+    'É disso que a gente precisa',
+    '',
+    '     Gm6(9)',
+    'Sem choro,',
+  ].join('\n'));
+  const { song: out, matched, missed } = attachOriginals(song, full);
+  assert.equal(matched, 4);
+  assert.equal(missed, 1);
+  const names = out.stanzas.map(st => st.lines.map(l => l.chords.map(c => c.name)));
+  assert.deepEqual(names, [[['Gm7', 'Gm6'], ['A7', 'Dm7']], [['Gm6'], ['C7']], [['Gm7', 'Gm6']]]); // continua simples
+  assert.deepEqual(out.stanzas.map(st => st.name), ['Refrão', 'Verso', 'Refrão']);
+  assert.equal(isSimplified(out), true);
+  const back = unsimplifySong(out);
+  assert.deepEqual(back.stanzas.map(st => st.lines.map(l => l.chords.map(c => c.name))),
+    [[['Gm7(9)', 'Gm6'], ['A7(b13)', 'Dm7(9)/C']], [['Gm6(9)'], ['C7']], [['Gm7(9)', 'Gm6']]]);
+});
+
+test('frase com harmonia diferente não recebe original errado', () => {
+  const song = { id: 's', title: 't', stanzas: [{ id: 'a', name: '', counts: true, lines: [
+    { id: '1', lyric: 'la la', chords: [{ name: 'Am', col: 0 }] }] }] };
+  const full = parseCifra('C7M(9)\nla la');
+  const { song: out, matched } = attachOriginals(song, full);
+  assert.equal(matched, 0);
+  assert.equal(out.stanzas[0].lines[0].chords[0].orig, undefined);
+});
+
+test('F7+ na música bate com F7M(9) na cifra completa', () => {
+  const song = { id: 's', title: 't', stanzas: [{ id: 'a', name: '', counts: true, lines: [
+    { id: '1', lyric: 'Com beijo', chords: [{ name: 'F7+', col: 0 }, { name: 'F6', col: 4 }] }] }] };
+  const { song: out, matched } = attachOriginals(song, parseCifra('F7M(9) F6(9)\nCom beijo'));
+  assert.equal(matched, 1);
+  assert.deepEqual(unsimplifySong(out).stanzas[0].lines[0].chords.map(c => c.name), ['F7M(9)', 'F6(9)']);
 });

@@ -67,3 +67,35 @@ export function isSimplified(song) {
 function allChords(song) {
   return song.stanzas.flatMap(st => st.lines.flatMap(l => l.chords));
 }
+
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const same = name => simplifyChord(name).replace('7+', '7M').replace('º', '°');
+const key = (lyric, chords) => norm(lyric) + '|' + chords.map(c => same(c.name)).join(' ');
+
+// Pega a cifra completa (já lida pelo parser) e guarda os acordes completos como `orig`
+// nas frases da música que já está dividida. A frase só recebe se a letra e os acordes
+// simplificados baterem, então a estrutura (estrofes, refrão, repetições) fica igual.
+export function attachOriginals(song, fullStanzas) {
+  const byKey = new Map();
+  for (const st of fullStanzas) {
+    for (const line of st.lines) {
+      if (!line.chords.length) continue;
+      const k = key(line.lyric, line.chords);
+      if (!byKey.has(k)) byKey.set(k, line.chords);
+    }
+  }
+  const out = structuredClone(song);
+  let matched = 0, missed = 0;
+  for (const st of out.stanzas) {
+    for (const line of st.lines) {
+      if (!line.chords.length) continue;
+      const full = byKey.get(key(line.lyric, line.chords));
+      if (!full) { missed++; continue; }
+      matched++;
+      line.chords.forEach((c, i) => {
+        if (full[i].name !== c.name) c.orig = full[i].name;
+      });
+    }
+  }
+  return { song: out, matched, missed };
+}
