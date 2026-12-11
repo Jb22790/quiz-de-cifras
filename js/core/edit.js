@@ -190,3 +190,12 @@ const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase
 export function matchesTitle(title, query) {
   return fold(title).includes(fold(query));
 }
+
+// A música inteira como texto (título, [Estrofe], acordes em cima da letra), pra copiar.
+export function songToText(song) {
+  const blocks = song.stanzas.map(st => [
+    ...(st.name ? [`[${st.name}]`] : []),
+    ...st.lines.map(lineToText),
+  ].join('\n'));
+  return [song.title, ...blocks].join('\n\n');
+}

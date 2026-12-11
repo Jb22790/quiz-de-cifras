@@ -7,7 +7,7 @@ import {
   moveStanza, duplicateStanza, deleteStanza, renameStanza, setCounts,
   moveLines, duplicateLines, deleteLines, linesToStanza,
   setChord, shiftChord, removeChord, addChord, distinctChords, createHistory,
-  lineToText, parseLineText, replaceLine,
+  lineToText, parseLineText, replaceLine, songToText,
 } from '../core/edit.js';
 import { simplifySong, unsimplifySong, isSimplified, attachOriginals } from '../core/simplify.js';
 import { parseCifra } from '../core/parser.js';
@@ -100,7 +100,25 @@ export function render(root, ctx, id) {
 
   function list() {
     return h('div', { class: 'editor-list' }, song.stanzas.map((st, s) => stanzaBlock(st, s)),
-      !song.stanzas.length && h('p', { class: 'hint' }, 'Nenhuma estrofe. Desfaça (↶) ou cole a cifra de novo.'));
+      !song.stanzas.length && h('p', { class: 'hint' }, 'Nenhuma estrofe. Desfaça (↶) ou cole a cifra de novo.'),
+      !selecting && song.stanzas.length && h('button', { class: 'btn sec copy-cifra', onclick: copyCifra }, '📋 Copiar cifra'));
+  }
+
+  // Copia a música inteira como texto (do jeito que está agora: simplificada ou completa).
+  async function copyCifra() {
+    const text = songToText(song);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = h('textarea', { style: 'position:fixed;opacity:0' });
+      ta.value = text;
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (!ok) { ctx.toast('Não consegui copiar'); return; }
+    }
+    ctx.toast('Cifra copiada');
   }
 
   function slot(stanzaId, beforeId) {
