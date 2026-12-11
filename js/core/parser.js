@@ -23,7 +23,10 @@ function colonLabel(line) {
 export function normalizeLines(text) {
   return text
     .replace(/\r\n?/g, '\n')
-    .replace(/ /g, ' ')
+    .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '') // invisíveis
+    .replace(/[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g, ' ') // espaços especiais
+    .replace(/\u266F/g, '#')
+    .replace(/\u266D/g, 'b')
     .split('\n')
     .map(expandTabs);
 }

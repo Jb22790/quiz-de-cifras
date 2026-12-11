@@ -56,3 +56,10 @@ test('final review: lyric with colon stays lyric', () => {
   const s = parseCifra('G\nEu disse: vem cá');
   assert.equal(s[0].lines[0].lyric, 'Eu disse: vem cá');
 });
+test('espaços unicode e caracteres invisíveis (cópia do celular)', () => {
+  const t = '​  Gm7  Gm6​\nUm amor calmo\nA7   Dm7 \nÉ disso\n﻿F7+ F6⁠\nCom beijo\nC♯ E♭\nla';
+  const s = parseCifra(t);
+  assert.equal(s.length, 1);
+  assert.deepEqual(s[0].lines.map(l => l.chords.map(c => c.name)), [['Gm7', 'Gm6'], ['A7', 'Dm7'], ['F7+', 'F6'], ['C#', 'Eb']]);
+  assert.equal(s[0].lines[0].lyric, 'Um amor calmo');
+});
