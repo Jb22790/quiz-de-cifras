@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { simplifyChord, simplifySong } from '../js/core/simplify.js';
+import { simplifyChord, simplifySong, unsimplifySong, isSimplified } from '../js/core/simplify.js';
+import { setChord } from '../js/core/edit.js';
 
 const cases = [
   // baixo invertido cai
@@ -37,4 +38,27 @@ test('simplifySong troca só o nome e lista as mudanças', () => {
   assert.equal(out.stanzas[0].lines[0].chords[0].col, 10);
   assert.deepEqual(changes, [['Gm7(9)', 'Gm7'], ['A7(b13)', 'A7']]);
   assert.equal(song.stanzas[0].lines[0].chords[0].name, 'Gm7(9)'); // original intacto
+});
+
+const mk = () => ({
+  id: 's', title: 't', stanzas: [{ id: 'a', name: '', counts: true, lines: [
+    { id: 'l1', lyric: 'x', chords: [{ name: 'Gm7(9)', col: 0 }, { name: 'Gm6', col: 5 }, { name: 'A7(b13)/G', col: 9 }] },
+  ] }],
+});
+
+test('des-simplificar volta os acordes originais', () => {
+  const orig = mk();
+  assert.equal(isSimplified(orig), false);
+  const { song: simp } = simplifySong(orig);
+  assert.equal(isSimplified(simp), true);
+  const back = unsimplifySong(simp);
+  assert.deepEqual(back, orig);
+  assert.equal(isSimplified(back), false);
+});
+
+test('acorde editado à mão depois de simplificar não volta', () => {
+  const { song: simp } = simplifySong(mk());
+  const edited = setChord(simp, { s: 0, l: 0 }, 0, 'Bb7M');
+  const back = unsimplifySong(edited);
+  assert.deepEqual(back.stanzas[0].lines[0].chords.map(c => c.name), ['Bb7M', 'Gm6', 'A7(b13)/G']);
 });

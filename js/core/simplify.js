@@ -40,16 +40,30 @@ export function simplifyChord(name) {
 }
 
 // Devolve uma cópia da música com os acordes simplificados e a lista [antes, depois] sem repetição.
+// Cada acorde trocado guarda o nome original em `orig`, pra poder des-simplificar depois.
 export function simplifySong(song) {
   const out = structuredClone(song);
   const changes = new Map();
-  for (const st of out.stanzas) {
-    for (const line of st.lines) {
-      for (const c of line.chords) {
-        const s = simplifyChord(c.name);
-        if (s !== c.name) { changes.set(c.name, s); c.name = s; }
-      }
-    }
+  for (const c of allChords(out)) {
+    const s = simplifyChord(c.name);
+    if (s !== c.name) { changes.set(c.name, s); c.orig = c.name; c.name = s; }
   }
   return { song: out, changes: [...changes] };
+}
+
+// Volta os acordes que foram simplificados pros nomes originais.
+export function unsimplifySong(song) {
+  const out = structuredClone(song);
+  for (const c of allChords(out)) {
+    if (c.orig) { c.name = c.orig; delete c.orig; }
+  }
+  return out;
+}
+
+export function isSimplified(song) {
+  return allChords(song).some(c => c.orig);
+}
+
+function allChords(song) {
+  return song.stanzas.flatMap(st => st.lines.flatMap(l => l.chords));
 }

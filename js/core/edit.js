@@ -112,7 +112,7 @@ function withLine(song, { s, l }, fn) {
 }
 
 export function setChord(song, addr, i, name) {
-  return withLine(song, addr, line => { line.chords[i].name = name; });
+  return withLine(song, addr, line => { line.chords[i].name = name; delete line.chords[i].orig; });
 }
 
 export function shiftChord(song, addr, i, delta) {
