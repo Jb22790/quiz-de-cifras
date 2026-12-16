@@ -20,6 +20,8 @@ const cases = [
   ['B°', 'B°'], ['C#º', 'C#º'], ['Bdim', 'B°'], ['G#°7', 'G#°'], ['Ebdim7/A', 'Eb°'],
   ['Bm7(b5)', 'Bm7(b5)'], ['Bm7b5', 'Bm7(b5)'], ['Bø', 'Bm7(b5)'], ['F#m7(b5)/E', 'F#m7(b5)'],
   ['C+', 'C+'], ['Caug', 'C+'], ['C+7', 'C7'],
+  // grafias do Cifra Club: C5-/7 é C7(b5), Cm7(5-) é meio-diminuto
+  ['C5-/7', 'C7'], ['Cm7(5-)', 'Cm7(b5)'],
   ['N.C.', 'N.C.'],
 ];
 

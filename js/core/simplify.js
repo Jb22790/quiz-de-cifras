@@ -10,8 +10,8 @@ export function simplifyChord(name) {
   const [, root, rawQ] = m;
   let q = rawQ;
 
-  // meio-diminuto: m7(b5), m7b5, ø
-  if (/ø/.test(q) || /^(m|min|-)7?\(?b5\)?/.test(q)) return root + 'm7(b5)';
+  // meio-diminuto: m7(b5), m7b5, m7(5-), ø
+  if (/ø/.test(q) || /^(m|min|-)7?\(?(b5|5-)\)?/.test(q)) return root + 'm7(b5)';
   // diminuto: mantém o símbolo que veio (° ou º); "dim" vira °
   const dim = q.match(/^(°|º|dim)/);
   if (dim) return root + (dim[1] === 'dim' ? '°' : dim[1]);
@@ -25,7 +25,8 @@ export function simplifyChord(name) {
   if (am) { aug = true; q = q.slice(am[0].length); }
   else if (/^\+7/.test(q)) { aug = true; q = q.slice(1); }
 
-  q = q.replace(/\([^)]*\)/g, '')       // (9), (b13), (#5), (4)...
+  q = q.replace(/\/7/g, '7')            // C5-/7: jeito do Cifra Club de escrever C7(b5)
+    .replace(/\([^)]*\)/g, '')          // (9), (b13), (#5), (4)...
     .replace(/add\d+/g, '')
     .replace(/sus\d*/g, '')
     .replace(/\/\d+/g, '');            // C7/9, C6/9

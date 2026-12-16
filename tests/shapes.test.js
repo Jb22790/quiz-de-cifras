@@ -65,3 +65,8 @@ test('desenho com nome errado no site não entra', () => {
 test('7+ e 7M usam os mesmos desenhos', () => {
   assert.deepEqual(chordShapes('F7+'), chordShapes('F7M'));
 });
+
+test('F6 e F7M do jeito do Cifra Club vêm primeiro', () => {
+  assert.equal(chordShapes('F6')[0].join(''), '3210');
+  assert.equal(chordShapes('F7+')[0].join(''), '3212');
+});
