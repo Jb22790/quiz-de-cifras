@@ -8,7 +8,7 @@ const song = (id, title = id) => ({ id, title, createdAt: 1, best: null, stanzas
 test('empty storage gives defaults', () => assert.deepEqual(load(fake()), { songs: [], prefs: DEFAULT_PREFS }));
 test('round trip', () => {
   const st = fake();
-  const data = { songs: [song('a')], prefs: { options: 2, showLyrics: false, showHistory: true } };
+  const data = { songs: [song('a')], prefs: { options: 2, showLyrics: false, showHistory: true, shapes: { G7: '0.0.0.3', C: '10.9.8.10' } } };
   save(data, st);
   assert.ok(st.m.has(KEY));
   assert.deepEqual(load(st), data);
@@ -19,7 +19,7 @@ test('corrupt storage gives defaults', () => {
 });
 test('missing prefs fields filled', () => {
   const st = fake(); st.setItem(KEY, JSON.stringify({ songs: [], prefs: { options: 3 } }));
-  assert.deepEqual(load(st).prefs, { options: 3, showLyrics: true, showHistory: false });
+  assert.deepEqual(load(st).prefs, { options: 3, showLyrics: true, showHistory: false, shapes: {} });
 });
 test('export/parse round trip', () => {
   const data = { songs: [song('a')], prefs: DEFAULT_PREFS };
@@ -34,7 +34,16 @@ test('merge replaces same id, appends new, keeps prefs', () => {
   const imp = { songs: [song('a', 'new'), song('c')], prefs: { options: 4, showLyrics: false } };
   const r = mergeData(cur, imp, 'merge');
   assert.deepEqual(r.songs.map(s => s.id + s.title), ['anew', 'bb', 'cc']);
-  assert.deepEqual(r.prefs, cur.prefs);
+  assert.deepEqual(r.prefs, { ...cur.prefs, shapes: {} });
+});
+test('merge junta os desenhos escolhidos', () => {
+  const cur = { songs: [], prefs: { ...DEFAULT_PREFS, shapes: { G7: '0.0.0.3', C: '2.0.1.2' } } };
+  const imp = { songs: [], prefs: { ...DEFAULT_PREFS, shapes: { C: '5.5.5.5', Am: '2.2.1.2' } } };
+  assert.deepEqual(mergeData(cur, imp, 'merge').prefs.shapes, { G7: '0.0.0.3', C: '5.5.5.5', Am: '2.2.1.2' });
+});
+test('desenho salvo inválido some', () => {
+  const st = fake(); st.setItem(KEY, JSON.stringify({ songs: [], prefs: { shapes: { G7: 2, C: '2.0.1.2', D: 'x', E: '1.2.3' } } }));
+  assert.deepEqual(load(st).prefs.shapes, { C: '2.0.1.2' });
 });
 test('replace drops old', () => {
   const r = mergeData({ songs: [song('a')], prefs: DEFAULT_PREFS }, { songs: [song('c')], prefs: { options: 3, showLyrics: true } }, 'replace');

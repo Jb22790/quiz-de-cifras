@@ -6,6 +6,7 @@ import * as home from './ui/home.js';
 import * as paste from './ui/paste.js';
 import * as editor from './ui/editor.js';
 import * as play from './ui/play.js';
+import * as study from './ui/study.js';
 
 const state = load();
 const root = document.getElementById('app');
@@ -32,10 +33,12 @@ const routes = [
   [/^#\/nova$/, () => paste],
   [/^#\/editar\/(.+)$/, () => editor],
   [/^#\/jogar\/(.+)$/, () => play],
+  [/^#\/estudar\/(.+)$/, () => study],
 ];
 
 function route() {
   document.querySelectorAll('.overlay, .ghost').forEach(e => e.remove());
+  document.body.classList.remove('wide');
   const hash = location.hash || '#/';
   let view = home, param = null;
   for (const [re, get] of routes) {

@@ -1,7 +1,7 @@
 // Persistência no aparelho e backup (exportar / importar).
 
 export const KEY = 'cifraquiz.v1';
-export const DEFAULT_PREFS = { options: 4, showLyrics: true, showHistory: false };
+export const DEFAULT_PREFS = { options: 4, showLyrics: true, showHistory: false, shapes: {} };
 
 const INVALID = 'Arquivo de backup inválido';
 
@@ -10,7 +10,17 @@ function cleanPrefs(p) {
     options: [2, 3, 4].includes(p?.options) ? p.options : DEFAULT_PREFS.options,
     showLyrics: typeof p?.showLyrics === 'boolean' ? p.showLyrics : DEFAULT_PREFS.showLyrics,
     showHistory: typeof p?.showHistory === 'boolean' ? p.showHistory : DEFAULT_PREFS.showHistory,
+    shapes: cleanShapes(p?.shapes),
   };
+}
+
+// Desenho escolhido de cada acorde (nome -> casas, ex.: '2.3.1.2'), vale pra todas as músicas.
+function cleanShapes(x) {
+  const out = {};
+  if (x && typeof x === 'object') {
+    for (const [k, v] of Object.entries(x)) if (typeof v === 'string' && /^\d+(\.\d+){3}$/.test(v)) out[k] = v;
+  }
+  return out;
 }
 
 function withDefaults(data) {
@@ -65,7 +75,8 @@ export function mergeData(current, imported, mode) {
   const songs = current.songs.map(s => byId.get(s.id) ?? s);
   const known = new Set(current.songs.map(s => s.id));
   for (const s of imported.songs) if (!known.has(s.id)) songs.push(s);
-  return { songs, prefs: current.prefs };
+  // as escolhas de desenho do backup se juntam às daqui
+  return { songs, prefs: { ...current.prefs, shapes: { ...current.prefs.shapes, ...imported.prefs?.shapes } } };
 }
 
 export function backupFilename(date = new Date()) {

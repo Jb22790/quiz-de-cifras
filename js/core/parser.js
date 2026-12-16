@@ -40,7 +40,8 @@ function expandTabs(line) {
   return out;
 }
 
-export function parseCifra(text) {
+// expandRepeats: false deixa o (2x) anotado na estrofe (campo repeat) em vez de duplicar.
+export function parseCifra(text, { expandRepeats = true } = {}) {
   const raw = [];
   let cur = null;
   let pending = null;
@@ -101,6 +102,7 @@ export function parseCifra(text) {
   for (const r of raw) {
     const s = newStanza(r.name, r.lines);
     stanzas.push(s);
+    if (!expandRepeats) { if (r.repeat > 1) s.repeat = r.repeat; continue; }
     for (let i = 1; i < r.repeat; i++) stanzas.push(cloneStanza(s));
   }
   return splitIntro(stanzas);

@@ -245,3 +245,30 @@ textarea.field.linetext { min-height: 0; flex: none; font-size: 14px; line-heigh
 .song.minigame { color: inherit; text-decoration: none; margin-bottom: 14px; background: var(--card2); }
 .song.minigame .go { color: var(--pri); font-size: 18px; padding: 0 6px; }
 .copy-cifra { width: 100%; margin-top: 8px; }
+
+/* ---------- estudar (pensado pro computador) ---------- */
+body.wide #app { max-width: 1200px; }
+.hint.left { text-align: left; }
+.study .row2 .btn { width: auto; }
+.shapes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.shape { background: var(--card); border-radius: 16px; padding: 8px 8px 6px; width: 112px; display: flex; flex-direction: column; align-items: center; }
+.shape b { color: var(--pri); font-family: var(--mono); font-size: 17px; }
+.shape .nav { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.shape .nav button { width: 32px; height: 28px; border-radius: 9px; background: var(--card2); font-size: 18px; line-height: 1; }
+.shape .nav small { color: var(--mut); font-size: 12px; }
+.shape .noshape { color: var(--mut); font-size: 12px; padding: 40px 0; }
+.diagram { width: 96px; height: auto; display: block; margin: 4px 0; }
+.diagram .str, .diagram .fret { stroke: #8c82bd; stroke-width: 1.2; }
+.diagram .nut { stroke: var(--txt); stroke-width: 4; }
+.diagram .dot { fill: var(--pri); }
+.diagram .open { fill: none; stroke: var(--txt); stroke-width: 1.5; }
+.diagram .pos { fill: var(--mut); font-size: 11px; font-family: var(--font); }
+.diagram .num { fill: var(--mut); font-size: 11px; font-family: var(--mono); }
+.study-cifra { margin-top: 6px; padding-bottom: 30px; }
+.sst { break-inside: avoid; margin-bottom: 16px; }
+.sst-h { display: flex; gap: 8px; align-items: center; color: var(--blu); font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+.study .cifra { overflow: visible; font-size: 15px; padding: 2px 0; }
+@media (min-width: 900px) {
+  .study-cifra { columns: 2; column-gap: 40px; }
+  .study .cifra { font-size: 16px; }
+}

@@ -1,6 +1,6 @@
 // Service worker: guarda o app no aparelho pra funcionar offline.
 // IMPORTANTE: troque o número de CACHE sempre que mudar qualquer arquivo da lista.
-const CACHE = 'cifraquiz-v13';
+const CACHE = 'cifraquiz-v14';
 
 const SHELL = [
   './',
@@ -18,14 +18,17 @@ const SHELL = [
   './js/core/model.js',
   './js/core/parser.js',
   './js/core/quiz.js',
+  './js/core/shapes.js',
   './js/core/simplify.js',
   './js/core/store.js',
+  './js/core/study.js',
   './js/ui/cifra.js',
   './js/ui/dom.js',
   './js/ui/editor.js',
   './js/ui/home.js',
   './js/ui/paste.js',
   './js/ui/play.js',
+  './js/ui/study.js',
   './quadradinhos.html',
   './css/quadradinhos.css',
   './js/quadradinhos/dados.js',

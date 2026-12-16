@@ -73,6 +73,7 @@ function songCard(song, i, ctx, draw) {
       h('b', null, song.title),
       h('small', null, `${n} ${n === 1 ? 'acorde' : 'acordes'} no jogo · `, h('span', { class: 'stars' }, starsText(stars)))),
     h('div', { class: 'acts' },
+      h('button', { class: 'ico', 'aria-label': 'Estudar', title: 'Estudar', onclick: e => { e.stopPropagation(); ctx.go(`#/estudar/${song.id}`); } }, '📖'),
       h('button', { class: 'ico', 'aria-label': 'Editar', onclick: e => { e.stopPropagation(); ctx.go(`#/editar/${song.id}`); } }, '✎'),
       h('button', {
         class: 'ico', 'aria-label': 'Apagar',
