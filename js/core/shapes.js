@@ -85,6 +85,13 @@ const SOURCE = `C 2012 | Cm 1011 5345 5545 | C7 2312 | Cm7 5345 | C7M 2002 5455 
 | Am 2212 7555 | A7 2022 5657 | Am7 7555 | B7 1201 4244 | Bm 4434 4234 | Bm7 4234 9777 | Bb 3333
 | Bb7 3133 | Eb 5345 | F6 3210 | F7M 3212 | F#m 4224 4222 | F#7 4322 2324 | C#m7(b5) 5422 3425 2425 | B° 0103`;
 
+// Desenhos do caderno do João (os mesmos da tela Quadradinhos, js/quadradinhos/dados.js).
+// É assim que ele toca, então vêm antes de qualquer outra fonte.
+const CADERNO = `C 2012 | A7 2022 | Dm 3233 | G7 3435 | D 4234 | B7 4244 | Em 5455 | E 2102
+| C#7 3423 | F#m 4224 | F 3213 | D7 4214 | Gm 5335 | C7 5355 | G 5435 | E7 2132 | Am 2212
+| A 2222 | F#7 2324 | Bm 4434 | B 4444 | G#7 4546 | C#m 2122 | Cm 5545 | Fm 3113 | F7 1213
+| Bbm 3323`;
+
 function sourceOk(frets, info) {
   const notes = shapeNotes(frets);
   if (!notes.every(n => info.tones.includes(n))) return false;
@@ -95,7 +102,7 @@ function sourceOk(frets, info) {
   return must.every(t => have.has(t)) && have.size >= 3;
 }
 
-const SOURCE_SHAPES = SOURCE.split('|').map(part => {
+const SOURCE_SHAPES = (CADERNO + ' | ' + SOURCE).split('|').map(part => {
   const [name, ...shapes] = part.trim().split(/\s+/);
   const info = chordInfo(name);
   return {

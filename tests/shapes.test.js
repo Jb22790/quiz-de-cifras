@@ -43,15 +43,15 @@ test('acorde que não conheço não ganha desenho', () => {
   assert.deepEqual(chordShapes('C9'), []);
 });
 
-test('primeiro desenho é o que o Cifra Club mostra', () => {
+test('fora do caderno, primeiro desenho é o que o Cifra Club mostra', () => {
   const first = n => chordShapes(n)[0].join('');
   assert.equal(first('C'), '2012');
   assert.equal(first('G'), '5435');
   assert.equal(first('G7'), '3435');
   assert.equal(first('Am'), '2212');
   assert.equal(first('Bm'), '4434');
-  assert.equal(first('C7'), '2312');
-  assert.equal(first('E7'), '2100');
+  assert.equal(chordShapes('C7')[1].join(''), '2312'); // depois do 5355 do caderno
+  assert.equal(chordShapes('E7')[1].join(''), '2100'); // depois do 2132 do caderno
 });
 
 test('desenho com nome errado no site não entra', () => {
@@ -69,4 +69,15 @@ test('7+ e 7M usam os mesmos desenhos', () => {
 test('F6 e F7M do jeito do Cifra Club vêm primeiro', () => {
   assert.equal(chordShapes('F6')[0].join(''), '3210');
   assert.equal(chordShapes('F7+')[0].join(''), '3212');
+});
+
+// O primeiro desenho de cada acorde do caderno (tela Quadradinhos) é o do caderno.
+test('acordes do caderno abrem com o desenho dos Quadradinhos', async () => {
+  const { createRequire } = await import('node:module');
+  const { desenhos } = createRequire(import.meta.url)('../js/quadradinhos/dados.js');
+  for (const [nome, d] of Object.entries(desenhos)) {
+    const f = [0, 0, 0, 0].map(() => d.pestana || 0);
+    for (const [corda, casa] of d.dedos) f[corda - 1] = casa;
+    assert.deepEqual(chordShapes(nome)[0], f, nome);
+  }
 });
